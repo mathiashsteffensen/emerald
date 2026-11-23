@@ -19,6 +19,7 @@ func (rt *Runtime) InitObject() {
 	rt.DefineMethod(rt.Object, "!@", rt.objectBooleanNegate())
 	rt.DefineMethod(rt.Object, "==", rt.objectEquals())
 	rt.DefineMethod(rt.Object, "!=", rt.objectNotEquals())
+	rt.DefineMethod(rt.Object, "===", rt.objectCaseEquals())
 	rt.DefineMethod(rt.Object, "methods", rt.objectMethods())
 
 	rt.Object.NamespaceDefinitionSet("Object", rt.Object)
@@ -62,6 +63,19 @@ func (rt *Runtime) objectNotEquals() object.BuiltInMethod {
 		equal := rt.Send(ctx.Self, "==", rt.NULL, kwargs, args...)
 
 		return rt.NativeBoolToBooleanObject(!rt.IsTruthy(equal))
+	}
+}
+
+// As in Ruby, === means == unless a class defines its own.
+func (rt *Runtime) objectCaseEquals() object.BuiltInMethod {
+	return func(ctx *object.Context, kwargs map[string]object.EmeraldValue, args ...object.EmeraldValue) object.EmeraldValue {
+		if _, err := rt.EnforceArity(args, kwargs, 1, 1); err != nil {
+			return object.NewHeapObject(err)
+		}
+
+		equal := rt.Send(ctx.Self, "==", rt.NULL, kwargs, args...)
+
+		return rt.NativeBoolToBooleanObject(rt.IsTruthy(equal))
 	}
 }
 
