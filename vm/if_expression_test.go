@@ -11,6 +11,20 @@ func TestEmptyConditionalBodies(t *testing.T) {
 	})
 }
 
+func TestConditionalsWithThen(t *testing.T) {
+	runVmTests(t, []vmTestCase{
+		{input: "if true then 1 else 2 end", expected: 1},
+		{input: "if false then 1 elsif true then 3 else 2 end", expected: 3},
+		{input: "if true\nthen 1\nend", expected: 1},
+		{input: "unless false then 1 else 2 end", expected: 1},
+		{
+			name:     "method calls on one line",
+			input:    "def one; 1; end; def two; 2; end; def three; 3; end; if false then one elsif false then two else three end",
+			expected: 3,
+		},
+	})
+}
+
 func TestIfExpression(t *testing.T) {
 	tests := []vmTestCase{
 		{

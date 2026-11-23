@@ -26,6 +26,9 @@ func (p *Parser) parseCaseExpression() ast.Expression {
 
 		whenClause.Matchers, _ = p.parseMethodArgsWithoutParentheses()
 
+		p.nextIfSemicolonOrNewline()
+		p.nextIfThen()
+
 		whenClause.Consequence = p.parseBlockStatement(lexer.END, lexer.ELSE, lexer.WHEN)
 
 		caseExpr.WhenClauses = append(caseExpr.WhenClauses, whenClause)

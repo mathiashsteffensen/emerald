@@ -79,6 +79,7 @@ const (
 	SELF   TokenType = "SELF"
 	YIELD  TokenType = "YIELD"
 	IF     TokenType = "IF"
+	THEN   TokenType = "THEN"
 	ELSIF  TokenType = "ELSIF"
 	UNLESS TokenType = "UNLESS"
 	CASE   TokenType = "CASE"
@@ -107,6 +108,7 @@ var keywords = map[string]TokenType{
 	"self":   SELF,
 	"yield":  YIELD,
 	"if":     IF,
+	"then":   THEN,
 	"elsif":  ELSIF,
 	"unless": UNLESS,
 	"case":   CASE,

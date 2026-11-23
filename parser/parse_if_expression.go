@@ -13,6 +13,7 @@ func (p *Parser) parseIfExpression() ast.Expression {
 	expression.Condition = p.parseExpression(LOWEST)
 
 	p.nextIfSemicolonOrNewline()
+	p.nextIfThen()
 
 	expression.Consequence = &ast.BlockStatement{Token: p.curToken}
 	expression.Consequence.Statements = []ast.Statement{}
@@ -37,6 +38,7 @@ func (p *Parser) parseIfExpression() ast.Expression {
 		elseIf.Condition = p.parseExpression(LOWEST)
 
 		p.nextIfSemicolonOrNewline()
+		p.nextIfThen()
 		p.nextToken()
 
 		for !p.curTokenIs(lexer.END, lexer.ELSE, lexer.ELSIF, lexer.EOF) {
@@ -85,6 +87,7 @@ func (p *Parser) parseUnlessExpression() ast.Expression {
 	expression.Condition = p.parseExpression(LOWEST)
 
 	p.nextIfSemicolonOrNewline()
+	p.nextIfThen()
 
 	expression.Alternative = &ast.BlockStatement{Token: p.curToken}
 	expression.Alternative.Statements = []ast.Statement{}

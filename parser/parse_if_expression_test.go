@@ -34,6 +34,20 @@ func TestIfExpression(t *testing.T) {
 			false,
 		},
 		{
+			"if 5 < 98 then false end",
+			conditionTest{5, "<", 98},
+			false,
+		},
+		{
+			`
+			if x < y
+			then x
+			end
+			`,
+			conditionTest{"x", "<", "y"},
+			"x",
+		},
+		{
 			"false if 5 < 98",
 			conditionTest{5, "<", 98},
 			false,
@@ -74,6 +88,13 @@ func TestIfElseExpression(t *testing.T) {
 		{
 			"one-liner",
 			"if x < y;  x; else; y; end;",
+			func(t *testing.T, evaluated ast.Expression) {
+				testIdentifier(t, evaluated, "x")
+			},
+		},
+		{
+			"one-liner with then",
+			"if x < y then x else y end",
 			func(t *testing.T, evaluated ast.Expression) {
 				testIdentifier(t, evaluated, "x")
 			},

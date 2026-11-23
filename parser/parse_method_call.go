@@ -60,6 +60,10 @@ var endOfMethodArgsWithoutParenthesesTokens = []lexer.TokenType{
 	lexer.BIT_OR,          // When last block argument
 	lexer.COLON,           // When in a ternary
 	lexer.END,             // When last expression in a single line do block
+	lexer.THEN,            // When the condition of an if, unless or when
+	lexer.ELSE,            // When last expression before an else on the same line
+	lexer.ELSIF,           // When last expression before an elsif on the same line
+	lexer.WHEN,            // When last expression before a when on the same line
 }
 
 func (p *Parser) peekTokenDoesntSignifyCallArguments() bool {

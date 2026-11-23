@@ -591,6 +591,12 @@ func (p *Parser) nextIfSemicolonOrNewline() {
 	}
 }
 
+func (p *Parser) nextIfThen() {
+	if p.peekTokenIs(lexer.THEN) {
+		p.nextToken()
+	}
+}
+
 func (p *Parser) nextIfCurSemicolonOrNewline() {
 	for p.curTokenIs(lexer.SEMICOLON) || p.curTokenIs(lexer.NEWLINE) {
 		p.nextToken()

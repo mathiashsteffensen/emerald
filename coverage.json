@@ -23,12 +23,12 @@
       "local_variables.go:DeclareLocalVariables": 100.0,
       "local_variables.go:isLocalVariable": 100.0,
       "op_precedence.go:peekPrecedence": 100.0,
-      "parser.go:parseStaticClassLiteral": 100.0,
       "parser.go:curTokenIs": 100.0,
       "parser.go:peekTokenIs": 100.0,
       "parser.go:peekTokenIsMultiple": 100.0,
       "parser.go:expectPeek": 100.0,
       "parser.go:nextIfSemicolonOrNewline": 100.0,
+      "parser.go:nextIfThen": 100.0,
       "parser.go:nextIfCurSemicolonOrNewline": 100.0,
       "parser.go:nextIfNewline": 100.0,
       "parser.go:nextIfCurNewline": 100.0,
@@ -129,6 +129,7 @@
       "parser.go:parseGroupedExpression": 100.0,
       "parser.go:parseExpressionList": 100.0,
       "parser.go:parseArrayLiteral": 100.0,
+      "parser.go:parseStaticClassLiteral": 100.0,
       "parser.go:NewContext": 99.7,
       "parse_method_literal.go:parseMethodLiteral": 94.4,
       "parser.go:parseAsInfix": 88.9,
@@ -930,5 +931,5 @@
       "block_literal.go:TokenLiteral": 0.0
     }
   },
-  "total": 84.1
+  "total": 84.2
 }
