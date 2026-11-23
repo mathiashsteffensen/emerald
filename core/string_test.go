@@ -316,6 +316,8 @@ func TestString_comparison(t *testing.T) {
 		{input: `"a" <=> 1`, expected: nil},
 		{input: `"a" == "a"`, expected: true},
 		{input: `"a" == 1`, expected: false},
+		{input: `"a" != "a"`, expected: false},
+		{input: `"a" != "b"`, expected: true},
 		{
 			input:    `"a" < 1`,
 			expected: "error:ArgumentError:comparison of String with 1 failed",

@@ -98,6 +98,41 @@ func TestIntegerOperators(t *testing.T) {
 			expected: false,
 		},
 		{
+			name:     "equals a Float",
+			input:    "6==6.0",
+			expected: true,
+		},
+		{
+			name:     "equals a Float with a fraction",
+			input:    "6==6.5",
+			expected: false,
+		},
+		{
+			name:     "equals nil",
+			input:    "6==nil",
+			expected: false,
+		},
+		{
+			name:     "equals without an argument",
+			input:    "6.==()",
+			expected: "error:ArgumentError:wrong number of arguments (given 0, expected 1)",
+		},
+		{
+			name:     "not equals a Float",
+			input:    "6!=6.0",
+			expected: false,
+		},
+		{
+			name:     "not equals nil",
+			input:    "6!=nil",
+			expected: true,
+		},
+		{
+			name:     "not equals without an argument",
+			input:    "6.!=()",
+			expected: "error:ArgumentError:wrong number of arguments (given 0, expected 1)",
+		},
+		{
 			name:     "not equals",
 			input:    "6!=2",
 			expected: true,
@@ -174,6 +209,10 @@ func TestIntegerOperators(t *testing.T) {
 		{
 			input:    "6 === 6.0",
 			expected: true,
+		},
+		{
+			input:    "6 === 6.5",
+			expected: false,
 		},
 		{
 			input:    "6 === Integer",

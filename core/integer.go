@@ -3,7 +3,6 @@ package core
 import (
 	"emerald/object"
 	"fmt"
-	"math"
 	"strconv"
 )
 
@@ -19,7 +18,7 @@ func (rt *Runtime) InitInteger() {
 	rt.DefineMethod(rt.Integer, "to_s", rt.integerToS())
 	rt.DefineMethod(rt.Integer, "inspect", rt.integerToS())
 	rt.DefineMethod(rt.Integer, "<=>", rt.integerSpaceship())
-	rt.DefineMethod(rt.Integer, "===", rt.integerCaseEq())
+	rt.DefineMethod(rt.Integer, "===", rt.integerEquals())
 	rt.DefineMethod(rt.Integer, "==", rt.integerEquals())
 	rt.DefineMethod(rt.Integer, "!=", rt.integerNotEquals())
 	rt.DefineMethod(rt.Integer, "+", rt.numericAdd())
@@ -40,24 +39,6 @@ func (rt *Runtime) integerToS() object.BuiltInMethod {
 	}
 }
 
-func (rt *Runtime) integerCaseEq() object.BuiltInMethod {
-	return func(ctx *object.Context, kwargs map[string]object.EmeraldValue, args ...object.EmeraldValue) object.EmeraldValue {
-		if _, err := rt.EnforceArity(args, kwargs, 1, 1); err != nil {
-			return object.NewHeapObject(err)
-		}
-
-		self := int64(ctx.Self.Num)
-
-		if args[0].Is(object.INTEGER_VALUE) {
-			return rt.NativeBoolToBooleanObject(int64(args[0].Num) == self)
-		} else if args[0].Is(object.FLOAT_VALUE) {
-			return rt.NativeBoolToBooleanObject(int64(math.Float64frombits(args[0].Num)) == self)
-		} else {
-			return rt.FALSE
-		}
-	}
-}
-
 func (rt *Runtime) integerLeftShift() object.BuiltInMethod {
 	return rt.integerInfixOperator(func(left int64, right int64) object.EmeraldValue {
 		if right < 0 {
@@ -68,15 +49,24 @@ func (rt *Runtime) integerLeftShift() object.BuiltInMethod {
 }
 
 func (rt *Runtime) integerEquals() object.BuiltInMethod {
-	return rt.integerInfixOperator(func(left int64, right int64) object.EmeraldValue {
-		return rt.NativeBoolToBooleanObject(left == right)
-	})
+	return func(ctx *object.Context, kwargs map[string]object.EmeraldValue, args ...object.EmeraldValue) object.EmeraldValue {
+		if _, err := rt.EnforceArity(args, kwargs, 1, 1); err != nil {
+			return object.NewHeapObject(err)
+		}
+
+		return rt.NativeBoolToBooleanObject(rt.numericEquals(ctx.Self, args[0]))
+	}
 }
 
+// Object#!= would give the same result; Integer has its own to save the second method call.
 func (rt *Runtime) integerNotEquals() object.BuiltInMethod {
-	return rt.integerInfixOperator(func(left int64, right int64) object.EmeraldValue {
-		return rt.NativeBoolToBooleanObject(left != right)
-	})
+	return func(ctx *object.Context, kwargs map[string]object.EmeraldValue, args ...object.EmeraldValue) object.EmeraldValue {
+		if _, err := rt.EnforceArity(args, kwargs, 1, 1); err != nil {
+			return object.NewHeapObject(err)
+		}
+
+		return rt.NativeBoolToBooleanObject(!rt.numericEquals(ctx.Self, args[0]))
+	}
 }
 
 func (rt *Runtime) integerNegate() object.BuiltInMethod {

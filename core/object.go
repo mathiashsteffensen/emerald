@@ -59,7 +59,9 @@ func (rt *Runtime) objectEquals() object.BuiltInMethod {
 
 func (rt *Runtime) objectNotEquals() object.BuiltInMethod {
 	return func(ctx *object.Context, kwargs map[string]object.EmeraldValue, args ...object.EmeraldValue) object.EmeraldValue {
-		return rt.NativeBoolToBooleanObject(ctx.Self != args[0])
+		equal := rt.Send(ctx.Self, "==", rt.NULL, kwargs, args...)
+
+		return rt.NativeBoolToBooleanObject(!rt.IsTruthy(equal))
 	}
 }
 

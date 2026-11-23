@@ -62,6 +62,18 @@ func TestFloat_infix_operators(t *testing.T) {
 			expected: true,
 		},
 		{
+			input:    "2.0 == 2",
+			expected: true,
+		},
+		{
+			input:    "2.0 != 2",
+			expected: false,
+		},
+		{
+			input:    "2.0 != 2.5",
+			expected: true,
+		},
+		{
 			input:    "3.1 + 4.2",
 			expected: 7.3,
 		},

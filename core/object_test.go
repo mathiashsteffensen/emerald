@@ -31,6 +31,11 @@ func TestObject_equals(t *testing.T) {
 			input:    "obj = Object.new; obj != obj",
 			expected: false,
 		},
+		{
+			name:     "!= is the opposite of a custom ==",
+			input:    "class AlwaysEqual; def ==(other); true; end; end; AlwaysEqual.new != AlwaysEqual.new",
+			expected: false,
+		},
 	}
 
 	runCoreTests(t, tests)

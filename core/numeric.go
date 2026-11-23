@@ -86,6 +86,12 @@ func (rt *Runtime) coercionFailedError(self object.EmeraldValue, other object.Em
 	return rt.NewTypeError(fmt.Sprintf("%s can't be coerced into %s", otherDescription, self.Class().Inspect()))
 }
 
+func (rt *Runtime) numericEquals(left object.EmeraldValue, right object.EmeraldValue) bool {
+	comparison := rt.numericSpaceship(left, right)
+
+	return comparison.Is(object.INTEGER_VALUE) && comparison.Num == 0
+}
+
 func (rt *Runtime) numericSpaceship(left object.EmeraldValue, right object.EmeraldValue) object.EmeraldValue {
 	switch {
 	case left.Is(object.INTEGER_VALUE) && right.Is(object.INTEGER_VALUE):
