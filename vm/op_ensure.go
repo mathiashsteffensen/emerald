@@ -29,6 +29,20 @@ func (vm *VM) enterEnsure(returnValue object.EmeraldValue) bool {
 	return true
 }
 
+// ensureBeforeLeaving starts the innermost ensure clause that protects the current instruction, to finish exit when
+// it ends. The current frame may be below the running one. It is false when no clause protects the instruction.
+func (vm *VM) ensureBeforeLeaving(exit *interruptedExit) bool {
+	entry := vm.currentFiber().currentFrame().ensureEntry(leavesFrame)
+	if entry == nil {
+		return false
+	}
+
+	vm.startEnsure(entry, exit)
+	vm.resumeAtHandler(entry)
+
+	return true
+}
+
 // startEnsure moves the current frame to the ensure clause of entry, which finishes exit when it ends
 func (vm *VM) startEnsure(entry *bytecode.ExceptionTableEntry, exit *interruptedExit) {
 	fiber := vm.currentFiber()
@@ -85,6 +99,8 @@ func (vm *VM) executeOpEnsureEnd(handlerIP int) {
 		vm.rt.Raise(exit.err)
 	case exit.jump != nil:
 		vm.jumpAfterEnsure(exit.jump)
+	case exit.leaveFrames != nil:
+		exit.leaveFrames()
 	default:
 		if vm.enterEnsure(exit.returnValue) {
 			return

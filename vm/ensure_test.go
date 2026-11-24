@@ -136,5 +136,45 @@ func TestEnsure(t *testing.T) {
 			end
 			f
 		`, expected: "error:RuntimeError:boom"},
+		{name: "runs when a block returns from the method", input: `
+			def f
+				[1, 2].each { |n| return n * 10 }
+			ensure
+				$log << :ensure
+			end
+			[f, $log]
+		`, expected: []any{10, []any{":ensure"}}},
+		{name: "runs in each method that a return from a block leaves, innermost first", input: `
+			def each_twice
+				yield 1
+				yield 2
+			ensure
+				$log << :each_twice
+			end
+			def f
+				each_twice { |n| return n if n == 1 }
+			ensure
+				$log << :f
+			end
+			[f, $log]
+		`, expected: []any{1, []any{":each_twice", ":f"}}},
+		{name: "runs in a block that breaks", input: `
+			result = [1, 2].each do |n|
+				break n * 10
+			ensure
+				$log << n
+			end
+			[result, $log]
+		`, expected: []any{10, []any{1}}},
+		{name: "runs in each method that a break leaves", input: `
+			def each_twice
+				yield 1
+				yield 2
+			ensure
+				$log << :each_twice
+			end
+			result = each_twice { |n| break n * 10 }
+			[result, $log]
+		`, expected: []any{10, []any{":each_twice"}}},
 	}, "$log = []")
 }

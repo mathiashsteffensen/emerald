@@ -183,6 +183,16 @@ func TestBeginEnsure(t *testing.T) {
 			expected: "value ensure1 ensure2 ",
 		},
 		{
+			name:     "runs when a block in it returns from the method",
+			input:    `$log = ""; def m; begin; [1].each { |v| return 5 }; ensure; $log = "ensure"; end; 6; end; m.to_s + " " + $log`,
+			expected: "5 ensure",
+		},
+		{
+			name:     "runs when a block breaks out of it",
+			input:    `$log = ""; [1, 2].each { |v| begin; break; ensure; $log = $log + "ensure" + v.to_s; end }; $log`,
+			expected: "ensure1",
+		},
+		{
 			name:     "next in a block runs it",
 			input:    `$log = ""; [1, 2].each { |v| begin; next if v == 1; $log = $log + "body "; ensure; $log = $log + "ensure" + v.to_s + " "; end }; $log`,
 			expected: "ensure1 body ensure2 ",

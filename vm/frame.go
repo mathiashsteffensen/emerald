@@ -22,11 +22,14 @@ type Frame struct {
 	begins map[int]beginState
 }
 
-// interruptedExit is a raise of err when err is set, a jump when jump is set, or else a return with returnValue
+// interruptedExit is a raise of err when err is set, a jump when jump is set, a return or break out of a block literal
+// when leaveFrames is set, or else a return with returnValue
 type interruptedExit struct {
 	returnValue object.EmeraldValue
 	err         object.EmeraldError
 	jump        *interruptedJump
+	// leaveFrames continues the return or break out of a block literal, which leaves this frame and maybe others
+	leaveFrames func()
 }
 
 // interruptedJump is a `break` or `next` to target that leaves begin blocks.

@@ -24,7 +24,7 @@ func (vm *VM) executeOpReturnValue() {
 	vm.push(returnValue)
 }
 
-// returnSignal is panicked by OpReturnFromBlock to unwind the Go stack, through any native methods, to its home invocation
+// returnSignal is panicked by returnToHome to unwind the Go stack, through any native methods, to its home invocation
 type returnSignal struct {
 	home  *object.Invocation
 	value object.EmeraldValue
@@ -39,7 +39,28 @@ func (vm *VM) executeOpReturnFromBlock() {
 		return
 	}
 
-	panic(returnSignal{home: home, value: value})
+	vm.returnToHome(returnSignal{home: home, value: value})
+}
+
+// returnToHome runs the ensure clauses that a `return` in a block literal leaves, innermost first, then returns from
+// the home method. Each clause calls it again when it ends.
+func (vm *VM) returnToHome(signal returnSignal) {
+	fiber := vm.currentFiber()
+
+	for fiber.currentFrame().home != signal.home {
+		if vm.ensureBeforeLeaving(&interruptedExit{leaveFrames: func() { vm.returnToHome(signal) }}) {
+			return
+		}
+
+		fiber.popFrame()
+	}
+
+	// In the home method it is a plain return
+	if vm.ensureBeforeLeaving(&interruptedExit{returnValue: signal.value}) {
+		return
+	}
+
+	panic(signal)
 }
 
 // runAsHome runs the method invocation in frame, the current frame, while condition holds, so a `return` in a block literal it creates
