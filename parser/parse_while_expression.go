@@ -20,12 +20,16 @@ func (p *Parser) parseWhileExpression() ast.Expression {
 }
 
 func (p *Parser) parseWhileModifier(consequence ast.Expression) ast.Expression {
-	return p.parseWhileModifierFromStatement(&ast.ExpressionStatement{
+	loop := p.parseWhileModifierFromStatement(&ast.ExpressionStatement{
 		Expression: consequence,
 	})
+
+	_, loop.BodyFirst = consequence.(*ast.BeginExpression)
+
+	return loop
 }
 
-func (p *Parser) parseWhileModifierFromStatement(stmt ast.Statement) ast.Expression {
+func (p *Parser) parseWhileModifierFromStatement(stmt ast.Statement) *ast.WhileExpression {
 	expression := &ast.WhileExpression{Token: p.curToken, Consequence: &ast.BlockStatement{Statements: []ast.Statement{stmt}}}
 
 	p.nextToken()

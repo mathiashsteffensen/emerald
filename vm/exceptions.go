@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"emerald/bytecode"
 	"emerald/object"
 )
 
@@ -9,10 +10,13 @@ type runLevel struct {
 	frameIndex int
 }
 
-// rescueSignal is panicked by handleRaise to unwind the Go stack, through any native methods, to the runWhile
-// loop executing the frame with the matching rescue handler
+// rescueSignal is panicked by resumeAtHandler to unwind the Go stack, through any native methods, to the runWhile
+// loop executing the frame with the rescue or ensure handler that runs next
 type rescueSignal struct {
 	level *runLevel
+	// ctx is the context a begin block started with, which its handler continues in.
+	// It is nil for the handler of a method or block literal, which keeps the context of its frame.
+	ctx *object.Context
 }
 
 func (vm *VM) handleRaise(err object.EmeraldError) {
@@ -28,7 +32,7 @@ func (vm *VM) handleRaise(err object.EmeraldError) {
 		block := frame.block
 
 		for _, entry := range block.ExceptionTable {
-			if frame.ip >= entry.StartIP && frame.ip <= entry.EndIP {
+			if protects(entry, frame.ip) {
 				matches := false
 
 				switch {
@@ -50,25 +54,37 @@ func (vm *VM) handleRaise(err object.EmeraldError) {
 				}
 
 				if matches {
-					frame.ip = entry.HandlerIP - 1
-					fiber.sp = frame.basePointer + block.NumLocals
 					if entry.Ensure {
-						frame.ensuring = &interruptedExit{err: err}
+						vm.startEnsure(&entry, &interruptedExit{err: err})
 					} else {
+						frame.ip = entry.HandlerIP - 1
+						fiber.sp = frame.handlerStackPointer(&entry)
 						frame.rescuedError = object.NewHeapObject(err)
 					}
 					vm.rt.Heap.SetGlobalVariableString("$!", object.EmeraldValue{})
 
 					// Natives between here and the handler stop on $!, which is now cleared, so skip past them
-					if level := vm.runLevelFor(fiber.framesIndex); level != nil {
-						panic(rescueSignal{level: level})
-					}
+					vm.resumeAtHandler(&entry)
 					return
 				}
 			}
 		}
 
 		fiber.popFrame()
+	}
+}
+
+// resumeAtHandler continues execution at the handler of entry, which the current frame has moved to.
+// When a native method or a frame above it is still running, the Go stack unwinds to the loop executing the frame.
+func (vm *VM) resumeAtHandler(entry *bytecode.ExceptionTableEntry) {
+	var beginCtx *object.Context
+	if entry.Begin {
+		beginCtx = vm.currentFiber().currentFrame().begins[entry.StartIP].ctx
+		vm.ctx = beginCtx
+	}
+
+	if level := vm.runLevelFor(vm.currentFiber().framesIndex); level != nil {
+		panic(rescueSignal{level: level, ctx: beginCtx})
 	}
 }
 

@@ -54,9 +54,11 @@ func (p *Parser) parseBlockRescueParts() []*ast.RescueBlock {
 
 	rescues[0].CaughtErrorClasses = p.parseRescueBlockErrorClasses()
 
-	if p.peekTokenIs(lexer.ARROW) {
+	// Move past the last error class, so the clause body does not start with it
+	if len(rescues[0].CaughtErrorClasses) > 0 {
 		p.nextToken()
 	}
+
 	if p.curTokenIs(lexer.ARROW) {
 		p.nextToken()
 		rescues[0].ErrorVarName = p.parseIdentifierExpression()
@@ -78,7 +80,7 @@ func (p *Parser) parseBlockRescueParts() []*ast.RescueBlock {
 func (p *Parser) parseRescueBlockErrorClasses() []ast.Expression {
 	errorClasses := []ast.Expression{}
 
-	if p.curTokenIs(lexer.ARROW) || p.curTokenIs(lexer.NEWLINE) {
+	if p.curTokenIs(lexer.ARROW, lexer.NEWLINE, lexer.SEMICOLON) {
 		return errorClasses
 	}
 

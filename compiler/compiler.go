@@ -177,6 +177,7 @@ func (c *Compiler) clearBytecode() {
 	for i := range c.scopes {
 		c.scopes[i].bytecode.Instructions = bytecode.Instructions{}
 		c.scopes[i].bytecode.DebugTokens = map[int]lexer.Token{}
+		c.scopes[i].bytecode.ExceptionTable = nil
 		c.scopes[i].lastInstruction = EmittedInstruction{}
 		c.scopes[i].previousInstruction = EmittedInstruction{}
 	}
@@ -260,6 +261,8 @@ func (c *Compiler) Compile(node ast.Node) {
 		if c.lastInstructionIs(bytecode.OpPop) {
 			c.removeLastPop()
 		}
+	case *ast.BeginExpression:
+		c.compileBeginExpression(node)
 	case *ast.WhileExpression:
 		c.compileWhileExpression(node)
 	case *ast.ForExpression:
@@ -328,9 +331,10 @@ func (c *Compiler) compileStatementsWithReturnValue(statements []ast.Statement, 
 
 func (c *Compiler) Bytecode() *bytecode.Bytecode {
 	return &bytecode.Bytecode{
-		Instructions: c.currentInstructions(),
-		DebugTokens:  c.currentScope().bytecode.DebugTokens,
-		Lexer:        c.currentScope().bytecode.Lexer,
+		Instructions:   c.currentInstructions(),
+		DebugTokens:    c.currentScope().bytecode.DebugTokens,
+		Lexer:          c.currentScope().bytecode.Lexer,
+		ExceptionTable: c.currentScope().bytecode.ExceptionTable,
 	}
 }
 
@@ -472,6 +476,12 @@ func (c *Compiler) currentInstructions() bytecode.Instructions {
 
 func (c *Compiler) currentScope() CompilationScope {
 	return c.scopes[c.scopeIndex]
+}
+
+// addExceptionTableEntry records a rescue or ensure clause of the scope being compiled
+func (c *Compiler) addExceptionTableEntry(entry bytecode.ExceptionTableEntry) {
+	scope := &c.scopes[c.scopeIndex]
+	scope.bytecode.ExceptionTable = append(scope.bytecode.ExceptionTable, entry)
 }
 
 // addInstruction adds instructions to the instruction stack and returns its location

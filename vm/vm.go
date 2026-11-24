@@ -76,16 +76,23 @@ func NewWithOptions(file string, bytecode *bytecode.Bytecode, rt *core.Runtime, 
 }
 
 // RunIncremental appends new instructions to the current frame and continues execution.
+// exceptionTable covers all instructions so far, the new ones included.
 // It is intended for use in a REPL.
-func (vm *VM) RunIncremental(instructions bytecode.Instructions, debugTokens map[int]lexer.Token, numLocals int) {
+func (vm *VM) RunIncremental(
+	instructions bytecode.Instructions,
+	debugTokens map[int]lexer.Token,
+	exceptionTable []bytecode.ExceptionTableEntry,
+	numLocals int,
+) {
 	fiber := vm.currentFiber()
 
 	if fiber.framesIndex == 0 {
 		// No frames, create a main frame.
 		// This can happen if the previous execution ended in an exception.
 		bc := bytecode.Bytecode{
-			Instructions: instructions,
-			DebugTokens:  debugTokens,
+			Instructions:   instructions,
+			DebugTokens:    debugTokens,
+			ExceptionTable: exceptionTable,
 		}
 		mainBlock := &object.ClosedBlock{Block: &object.Block{Bytecode: bc, NumLocals: numLocals, Name: "<main>"}}
 		fiber.pushFrame(NewFrame(mainBlock, 0))
@@ -94,6 +101,7 @@ func (vm *VM) RunIncremental(instructions bytecode.Instructions, debugTokens map
 		frame := fiber.frames[0]
 		startIp := len(frame.block.Instructions)
 		frame.block.Instructions = append(frame.block.Instructions, instructions...)
+		frame.block.ExceptionTable = exceptionTable
 
 		for pos, token := range debugTokens {
 			frame.block.DebugTokens[startIp+pos] = token
@@ -206,8 +214,11 @@ func (vm *VM) runInstructions(level *runLevel, condition func() bool) (done bool
 				panic(r)
 			}
 
-			// handleRaise already moved frames and sp to the handler, the unwound Go stack did not restore ctx
+			// The panicker already moved frames and sp to the handler, the unwound Go stack did not restore ctx
 			vm.ctx = ctx
+			if signal.ctx != nil {
+				vm.ctx = signal.ctx
+			}
 			done = false
 		}
 	}()
@@ -415,7 +426,11 @@ func (vm *VM) execute(ip int, ins bytecode.Instructions, op bytecode.Opcode) {
 		vm.push(frame.rescuedError)
 		frame.rescuedError = object.EmeraldValue{}
 	case bytecode.OpEnsureEnd:
-		vm.executeOpEnsureEnd()
+		vm.executeOpEnsureEnd(int(bytecode.ReadUint16(ins[ip+1:])))
+	case bytecode.OpEnterBegin:
+		vm.executeOpEnterBegin(ip)
+	case bytecode.OpJumpAfterEnsure:
+		vm.executeOpJumpAfterEnsure(int(bytecode.ReadUint16(ins[ip+1:])))
 	case bytecode.OpDefineMethod:
 		block := vm.pop().Heap.(*object.Block)
 		name := vm.stack()[vm.currentFiber().sp-1].Heap.(*core.SymbolInstance)

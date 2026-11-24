@@ -60,16 +60,10 @@ func (c *Compiler) compileBlock(node *ast.BlockLiteral, argumentDefaults []ast.E
 		jumpsToPatch = append(jumpsToPatch, c.emit(bytecode.OpJump, node.Token, 0))
 	}
 
-	exceptionTable := []object.ExceptionTableEntry{}
-
 	for i, rescueBlock := range node.RescueBlocks {
 		handlerIP := len(c.currentInstructions())
 
-		if rescueBlock.ErrorVarName != nil {
-			c.emit(bytecode.OpRescuedError, rescueBlock.Token)
-			c.compileAssignmentTarget(&ast.AssignmentExpression{Token: rescueBlock.Token, Name: rescueBlock.ErrorVarName})
-			c.emit(bytecode.OpPop, rescueBlock.Token)
-		}
+		c.compileRescuedErrorVariable(rescueBlock)
 		c.compileStatementsWithReturnValue(rescueBlock.Body.Statements, rescueBlock.Token)
 		c.ensureLastInstructionIsReturn(rescueBlock.Token)
 
@@ -79,16 +73,11 @@ func (c *Compiler) compileBlock(node *ast.BlockLiteral, argumentDefaults []ast.E
 			jumpsToPatch = append(jumpsToPatch, c.emit(bytecode.OpJump, rescueBlock.Token, 0))
 		}
 
-		var errorClasses []string
-		for _, errorClass := range rescueBlock.CaughtErrorClasses {
-			errorClasses = append(errorClasses, errorClass.String(0))
-		}
-
-		exceptionTable = append(exceptionTable, object.ExceptionTableEntry{
+		c.addExceptionTableEntry(bytecode.ExceptionTableEntry{
 			StartIP:            startIP,
 			EndIP:              endIP,
 			HandlerIP:          handlerIP,
-			CaughtErrorClasses: errorClasses,
+			CaughtErrorClasses: caughtErrorClasses(rescueBlock),
 		})
 	}
 
@@ -98,7 +87,7 @@ func (c *Compiler) compileBlock(node *ast.BlockLiteral, argumentDefaults []ast.E
 
 	// After the rescue entries, so a matching rescue clause handles an error first
 	if node.EnsureBlock != nil {
-		exceptionTable = append(exceptionTable, c.compileEnsureBlock(node.EnsureBlock, startIP))
+		c.addExceptionTableEntry(c.compileEnsureBlock(node.EnsureBlock, startIP))
 	}
 
 	freeSymbols := c.symbolTable.FreeSymbols
@@ -120,7 +109,6 @@ func (c *Compiler) compileBlock(node *ast.BlockLiteral, argumentDefaults []ast.E
 	block.MinArgs = numParams - len(defaultArgSlots)
 	block.DefaultArgSlots = defaultArgSlots
 	block.Name = name
-	block.ExceptionTable = exceptionTable
 	block.HasNonLocalReturn = nonLocalReturn
 	for _, symbol := range freeSymbols {
 		block.FreeBindings = append(block.FreeBindings, object.FreeBinding{Index: symbol.Index, Local: symbol.Scope == heap.LocalScope})
@@ -131,13 +119,13 @@ func (c *Compiler) compileBlock(node *ast.BlockLiteral, argumentDefaults []ast.E
 
 // compileEnsureBlock compiles the ensure clause after the body and rescue
 // clauses it protects. The VM runs the clause when they return or raise.
-func (c *Compiler) compileEnsureBlock(node *ast.EnsureBlock, startIP int) object.ExceptionTableEntry {
+func (c *Compiler) compileEnsureBlock(node *ast.EnsureBlock, startIP int) bytecode.ExceptionTableEntry {
 	ensureIP := len(c.currentInstructions())
 
 	c.Compile(node.Body)
-	c.emit(bytecode.OpEnsureEnd, node.Token)
+	c.emit(bytecode.OpEnsureEnd, node.Token, ensureIP)
 
-	return object.ExceptionTableEntry{
+	return bytecode.ExceptionTableEntry{
 		StartIP:   startIP,
 		EndIP:     ensureIP - 1,
 		HandlerIP: ensureIP,

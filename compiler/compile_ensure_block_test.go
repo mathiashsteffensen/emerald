@@ -13,7 +13,7 @@ func TestCompileEnsureBlock(t *testing.T) {
 		name                      string
 		input                     string
 		expectedBlockInstructions []bytecode.Instructions
-		expectedExceptionTable    []object.ExceptionTableEntry
+		expectedExceptionTable    []bytecode.ExceptionTableEntry
 	}{
 		{
 			name:  "after the body",
@@ -23,9 +23,9 @@ func TestCompileEnsureBlock(t *testing.T) {
 				bytecode.Make(bytecode.OpReturnValue),
 				bytecode.Make(bytecode.OpPushConstant, 1),
 				bytecode.Make(bytecode.OpPop),
-				bytecode.Make(bytecode.OpEnsureEnd),
+				bytecode.Make(bytecode.OpEnsureEnd, 4),
 			},
-			expectedExceptionTable: []object.ExceptionTableEntry{
+			expectedExceptionTable: []bytecode.ExceptionTableEntry{
 				{StartIP: 0, EndIP: 3, HandlerIP: 4, Ensure: true},
 			},
 		},
@@ -40,9 +40,9 @@ func TestCompileEnsureBlock(t *testing.T) {
 				bytecode.Make(bytecode.OpReturnValue),
 				bytecode.Make(bytecode.OpPushConstant, 2),
 				bytecode.Make(bytecode.OpPop),
-				bytecode.Make(bytecode.OpEnsureEnd),
+				bytecode.Make(bytecode.OpEnsureEnd, 11),
 			},
-			expectedExceptionTable: []object.ExceptionTableEntry{
+			expectedExceptionTable: []bytecode.ExceptionTableEntry{
 				{StartIP: 0, EndIP: 4, HandlerIP: 7},
 				{StartIP: 0, EndIP: 10, HandlerIP: 11, Ensure: true},
 			},

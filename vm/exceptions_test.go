@@ -32,6 +32,8 @@ func TestEmptyBoundRescueReturnsNil(t *testing.T) {
 func TestRescueVariableBinding(t *testing.T) {
 	runVmTests(t, []vmTestCase{
 		{input: `def f; raise "boom"; rescue RuntimeError, TypeError => error; error.to_s; end; f`, expected: "boom"},
+		{name: "error class is not the clause's value", input: `def f; raise TypeError, "x"; rescue ArgumentError, TypeError; end; f`, expected: nil},
+		{name: "rescue clause on one line", input: `def f; raise "boom"; rescue; 2; end; f`, expected: 2},
 		{input: `def f; error = nil; raise "boom"; rescue StandardError => error; error.to_s; end; f`, expected: "boom"},
 		{input: "def f; raise \"boom\"\nrescue => error\nerror.to_s; end; f", expected: "boom"},
 	})

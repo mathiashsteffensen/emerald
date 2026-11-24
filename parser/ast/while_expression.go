@@ -10,6 +10,8 @@ type WhileExpression struct {
 	Token       lexer.Token // The 'while' or 'until' token
 	Condition   Expression
 	Consequence *BlockStatement
+	// BodyFirst marks `begin ... end while condition`, which runs its body once before it checks the condition
+	BodyFirst bool
 }
 
 func (we *WhileExpression) expressionNode()      {}

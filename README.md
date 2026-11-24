@@ -297,7 +297,7 @@ Ruby implementation.
         - [x] `||=`
         - [x] `&&=`
 - [ ] error handling
-    - [ ] begin
+    - [x] begin
     - [x] rescue
     - [x] ensure
     - [ ] retry

@@ -150,7 +150,7 @@ func Start(in io.ReadCloser, out io.Writer, config Config) {
 			}
 		}
 
-		machine.RunIncremental(newInstructions, newDebugTokens, 0)
+		machine.RunIncremental(newInstructions, newDebugTokens, bc.ExceptionTable, 0)
 
 		if exception := engine.Runtime.Heap.GetGlobalVariableString("$!"); !exception.IsNil() && exception != engine.Runtime.NULL {
 			emErr := exception.Heap.(object.EmeraldError)

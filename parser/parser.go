@@ -93,6 +93,7 @@ func NewContext(ctx context.Context, l *lexer.Lexer) *Parser {
 	p.registerPrefix(lexer.REGEXP, p.parseRegexpLiteral)
 	p.registerPrefix(lexer.YIELD, p.parseYield)
 	p.registerPrefix(lexer.CASE, p.parseCaseExpression)
+	p.registerPrefix(lexer.BEGIN, p.parseBeginExpression)
 
 	p.infixParseFns = make(map[lexer.TokenType]infixParseFn)
 	p.registerInfix(lexer.PLUS, p.parseInfixExpression)

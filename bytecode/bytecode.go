@@ -22,6 +22,22 @@ type (
 		// DebugTokens maps instruction offsets to their originating tokens for debugging purposes
 		DebugTokens map[int]lexer.Token
 		Lexer       *lexer.Lexer
+
+		// ExceptionTable lists the rescue and ensure clauses of Instructions, innermost first
+		ExceptionTable []ExceptionTableEntry
+	}
+
+	// ExceptionTableEntry is a rescue or ensure clause at HandlerIP that protects StartIP to EndIP
+	ExceptionTableEntry struct {
+		StartIP            int
+		EndIP              int
+		HandlerIP          int
+		CaughtErrorClasses []string
+		// Ensure marks an ensure clause. It runs on every return, raise or jump that leaves StartIP to EndIP.
+		Ensure bool
+		// Begin marks a clause of a begin block, whose OpEnterBegin is at StartIP. Its handler continues
+		// after the block, where the handler of a method or block literal returns from it.
+		Begin bool
 	}
 )
 
@@ -125,8 +141,12 @@ const (
 	// OpReturnFromBlock returns from the method invocation whose body contains the current block
 	OpReturnFromBlock
 	OpRescuedError
-	// OpEnsureEnd ends an ensure clause: it finishes the return or raises the error again that the clause interrupted
+	// OpEnsureEnd ends the ensure clause at its operand: it finishes the return, raise or jump that the clause interrupted
 	OpEnsureEnd
+	// OpEnterBegin starts a begin block that has rescue or ensure clauses: it records what their handlers restore
+	OpEnterBegin
+	// OpJumpAfterEnsure is the jump of a `break` or `next` that leaves begin blocks: their ensure clauses run first
+	OpJumpAfterEnsure
 	OpDefineMethod
 
 	// OpSend invokes a method.
@@ -211,7 +231,9 @@ var definitions = map[Opcode]*Definition{
 	OpBreak:             {"OpBreak", []int{}},
 	OpReturnFromBlock:   {"OpReturnFromBlock", []int{}},
 	OpRescuedError:      {"OpRescuedError", []int{}},
-	OpEnsureEnd:         {"OpEnsureEnd", []int{}},
+	OpEnsureEnd:         {"OpEnsureEnd", []int{2}},
+	OpEnterBegin:        {"OpEnterBegin", []int{}},
+	OpJumpAfterEnsure:   {"OpJumpAfterEnsure", []int{2}},
 	OpDefineMethod:      {"OpDefineMethod", []int{}},
 	OpSend:              {"OpSend", []int{2, 1, 1}},
 	OpSendAssign:        {"OpSendAssign", []int{2, 1, 1}},

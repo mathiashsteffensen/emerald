@@ -5,15 +5,6 @@ import (
 	"fmt"
 )
 
-type ExceptionTableEntry struct {
-	StartIP            int
-	EndIP              int
-	HandlerIP          int
-	CaughtErrorClasses []string
-	// Ensure marks the ensure clause at HandlerIP. It runs on every return or raise from StartIP to EndIP.
-	Ensure bool
-}
-
 type FreeBinding struct {
 	Index int
 	Local bool
@@ -32,7 +23,6 @@ type Block struct {
 	// declaration order.
 	DefaultArgSlots []int
 	EnforceArity    bool
-	ExceptionTable  []ExceptionTableEntry
 	FreeBindings    []FreeBinding
 	// Name labels this block in backtraces, e.g. "foo", "block in foo" or "<main>"
 	Name string

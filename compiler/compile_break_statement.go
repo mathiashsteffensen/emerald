@@ -12,7 +12,7 @@ func (c *Compiler) compileBreakStatement(node *ast.BreakStatement) {
 	if len(scope.loops) > 0 {
 		c.Compile(node.Value)
 		innermost := &scope.loops[len(scope.loops)-1]
-		innermost.breakJumps = append(innermost.breakJumps, c.emit(bytecode.OpJump, node.Token, 9999))
+		innermost.breakJumps = append(innermost.breakJumps, c.emit(c.loopJump(*innermost), node.Token, 9999))
 		return
 	}
 
