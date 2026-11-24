@@ -77,6 +77,16 @@ func TestParseRescueClauseOnOneLine(t *testing.T) {
 	}
 }
 
+func TestParseRescueErrorClassesOnSeveralLines(t *testing.T) {
+	program := testParseAST(t, "begin\n1\nrescue TypeError,\n  ArgumentError => e\n2\nend")
+
+	testExpressionStatement(t, program.Statements[0], func(begin *ast.BeginExpression) {
+		if err := testRescueBlock(begin.RescueBlocks[0], 1, "e", "TypeError", "ArgumentError"); err != nil {
+			t.Error(err)
+		}
+	})
+}
+
 func testRescueBlockWithoutVariable(t *testing.T, actual *ast.RescueBlock, statements int, errorClasses ...string) {
 	t.Helper()
 

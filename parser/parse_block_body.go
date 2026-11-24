@@ -88,6 +88,7 @@ func (p *Parser) parseRescueBlockErrorClasses() []ast.Expression {
 
 	for p.peekTokenIs(lexer.COMMA) {
 		p.nextToken()
+		p.nextIfNewline()
 		p.nextToken()
 		errorClasses = append(errorClasses, p.parseExpression(LOWEST))
 	}
