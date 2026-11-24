@@ -2,6 +2,7 @@ package repl
 
 import (
 	"emerald"
+	"emerald/bytecode"
 	"emerald/compiler"
 	"emerald/debug"
 	"emerald/object"
@@ -136,7 +137,9 @@ func Start(in io.ReadCloser, out io.Writer, config Config) {
 			if err != nil {
 				debug.Fatal(err.Error())
 			}
-			machine = vm.NewWithOptions(currentWorkingDir, bc, engine.Runtime, vm.Options{
+			// The main frame starts empty, as RunIncremental appends every line to it, the first one included
+			main := &bytecode.Bytecode{DebugTokens: map[int]lexer.Token{}, Lexer: l}
+			machine = vm.NewWithOptions(currentWorkingDir, main, engine.Runtime, vm.Options{
 				Args:     os.Args,
 				LoadPath: []string{debug.BinaryDir},
 			})

@@ -75,8 +75,8 @@ func NewWithOptions(file string, bytecode *bytecode.Bytecode, rt *core.Runtime, 
 	return vm
 }
 
-// RunIncremental appends new instructions to the current frame and continues execution.
-// exceptionTable covers all instructions so far, the new ones included.
+// RunIncremental appends new instructions to the main frame and continues execution. The main frame holds every
+// instruction compiled so far, so its positions are those of the compiler: exceptionTable covers all of them.
 // It is intended for use in a REPL.
 func (vm *VM) RunIncremental(
 	instructions bytecode.Instructions,
@@ -86,33 +86,25 @@ func (vm *VM) RunIncremental(
 ) {
 	fiber := vm.currentFiber()
 
+	// An exception at the end of the previous run popped the main frame
 	if fiber.framesIndex == 0 {
-		// No frames, create a main frame.
-		// This can happen if the previous execution ended in an exception.
-		bc := bytecode.Bytecode{
-			Instructions:   instructions,
-			DebugTokens:    debugTokens,
-			ExceptionTable: exceptionTable,
-		}
-		mainBlock := &object.ClosedBlock{Block: &object.Block{Bytecode: bc, NumLocals: numLocals, Name: "<main>"}}
-		fiber.pushFrame(NewFrame(mainBlock, 0))
-	} else {
-		// We always want to append to the main frame in the REPL
-		frame := fiber.frames[0]
-		startIp := len(frame.block.Instructions)
-		frame.block.Instructions = append(frame.block.Instructions, instructions...)
-		frame.block.ExceptionTable = exceptionTable
-
-		for pos, token := range debugTokens {
-			frame.block.DebugTokens[startIp+pos] = token
-		}
-
-		if numLocals > frame.block.NumLocals {
-			frame.block.NumLocals = numLocals
-		}
-
-		frame.ip = startIp - 1
+		fiber.pushFrame(fiber.frames[0])
 	}
+
+	frame := fiber.frames[0]
+	startIp := len(frame.block.Instructions)
+	frame.block.Instructions = append(frame.block.Instructions, instructions...)
+	frame.block.ExceptionTable = exceptionTable
+
+	for pos, token := range debugTokens {
+		frame.block.DebugTokens[startIp+pos] = token
+	}
+
+	if numLocals > frame.block.NumLocals {
+		frame.block.NumLocals = numLocals
+	}
+
+	frame.ip = startIp - 1
 
 	vm.Run()
 }
