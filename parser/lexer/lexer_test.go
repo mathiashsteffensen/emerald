@@ -408,6 +408,30 @@ func TestLexer_Snapshot(t *testing.T) {
 	}
 }
 
+func TestLexer_SlashAfterValueIsDivision(t *testing.T) {
+	for _, tt := range []struct {
+		input string
+		want  []TokenType
+	}{
+		{`x = (6.0 - 5.0) / 6.0`, []TokenType{IDENT, ASSIGN, LPAREN, FLOAT, MINUS, FLOAT, RPAREN, SLASH, FLOAT}},
+		{`x = "a" / 2`, []TokenType{IDENT, ASSIGN, STRING, SLASH, INT}},
+		{`x = :a / 2`, []TokenType{IDENT, ASSIGN, SYMBOL, SLASH, INT}},
+	} {
+		t.Run(tt.input, func(t *testing.T) {
+			l := New(NewInput("test.rb", tt.input))
+			l.Run()
+			defer l.Close()
+
+			for i, want := range tt.want {
+				tok := l.NextToken()
+				if tok.Type != want {
+					t.Fatalf("token %d = %q %q, want %q", i, tok.Type, tok.Literal, want)
+				}
+			}
+		})
+	}
+}
+
 func testToken(t *testing.T, tok Token, literal string, typ TokenType) {
 	if tok.Type != typ {
 		t.Fatalf("tokentype wrong. expected=%q, got=%q (%q) ", typ, tok.Literal, tok.Type)

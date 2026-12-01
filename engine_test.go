@@ -4,6 +4,7 @@ import (
 	"emerald"
 	"emerald/object"
 	"fmt"
+	"math"
 	"testing"
 )
 
@@ -133,5 +134,16 @@ func TestEngineEvalKeepsLocalsForSpacedLeftBracket(t *testing.T) {
 		if !value.Is(object.INTEGER_VALUE) || value.Num != tt.want {
 			t.Fatalf("%q = %s, want %d", tt.source, value.Inspect(), tt.want)
 		}
+	}
+}
+
+func TestEngineDividesAfterParenthesisedExpression(t *testing.T) {
+	value, err := emerald.New().Eval(`(6.0 - 4.0) / 2.0`)
+	if err != nil {
+		t.Fatalf("eval: %v", err)
+	}
+
+	if !value.Is(object.FLOAT_VALUE) || math.Float64frombits(value.Num) != 1.0 {
+		t.Fatalf("result = %s, want 1.0", value.Inspect())
 	}
 }
