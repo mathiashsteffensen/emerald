@@ -52,8 +52,9 @@ func (l *Lexer) isRegexpStart() bool {
 		return true
 	}
 
+	// A slash after a value is division, never the start of a regexp literal.
 	switch l.lastEmitted.Type {
-	case IDENT, INSTANCE_VAR, GLOBAL_IDENT, NULL, FALSE, TRUE, SELF, DEF, RBRACE, RBRACKET, INT, FLOAT, DOT:
+	case IDENT, INSTANCE_VAR, GLOBAL_IDENT, NULL, FALSE, TRUE, SELF, DEF, RBRACE, RBRACKET, RPAREN, INT, FLOAT, STRING, SYMBOL, DOT:
 		return false
 	default:
 		return true
