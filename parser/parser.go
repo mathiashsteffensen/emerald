@@ -100,11 +100,15 @@ func NewContext(ctx context.Context, l *lexer.Lexer) *Parser {
 	p.registerInfix(lexer.MINUS, p.parseInfixExpression)
 	p.registerInfix(lexer.SLASH, p.parseInfixExpression)
 	p.registerInfix(lexer.ASTERISK, p.parseInfixExpression)
+	p.registerInfix(lexer.PERCENT, p.parseInfixExpression)
+	p.registerInfix(lexer.POWER, p.parseRightAssociativeInfixExpression)
 	p.registerInfix(lexer.ASSIGN, p.parseAssignmentExpression)
 	p.registerInfix(lexer.PLUS_ASSIGN, p.parseInfixOperatorAssignment("+"))
 	p.registerInfix(lexer.MINUS_ASSIGN, p.parseInfixOperatorAssignment("-"))
 	p.registerInfix(lexer.SLASH_ASSIGN, p.parseInfixOperatorAssignment("/"))
 	p.registerInfix(lexer.ASTERISK_ASSIGN, p.parseInfixOperatorAssignment("*"))
+	p.registerInfix(lexer.PERCENT_ASSIGN, p.parseInfixOperatorAssignment("%"))
+	p.registerInfix(lexer.POWER_ASSIGN, p.parseInfixOperatorAssignment("**"))
 	p.registerInfix(lexer.BOOL_AND_ASSIGN, p.parseBoolAndAssign)
 	p.registerInfix(lexer.BOOL_OR_ASSIGN, p.parseBoolOrAssign)
 	p.registerInfix(lexer.MATCH, p.parseInfixExpression)
@@ -172,8 +176,8 @@ func (p *Parser) peekError(t lexer.TokenType) {
 }
 
 // isInvalidUTF8Byte is true for a byte that does not start valid UTF-8. ASCII
-// ILLEGAL bytes such as % and ~ are not invalid: they are operator method
-// names (def %).
+// ILLEGAL bytes such as ~ and ^ are not invalid: they are operator method
+// names (def ~).
 func isInvalidUTF8Byte(token lexer.Token) bool {
 	return token.Type == lexer.ILLEGAL && token.Literal[0] >= utf8.RuneSelf
 }
@@ -425,21 +429,32 @@ func (p *Parser) parsePrefixExpression() ast.Expression {
 		Operator: p.curToken.Literal,
 	}
 
+	precedence := PREFIX
+	if p.curTokenIs(lexer.MINUS) {
+		precedence = UNARY_MINUS
+	}
+
 	p.nextToken()
 
-	expression.Right = p.parseExpression(PREFIX)
+	expression.Right = p.parseExpression(precedence)
 
 	return expression
 }
 
 func (p *Parser) parseInfixExpression(left ast.Expression) ast.Expression {
+	return p.parseInfixWithPrecedence(left, p.curPrecedence())
+}
+
+func (p *Parser) parseRightAssociativeInfixExpression(left ast.Expression) ast.Expression {
+	return p.parseInfixWithPrecedence(left, p.curPrecedence()-1)
+}
+
+func (p *Parser) parseInfixWithPrecedence(left ast.Expression, precedence int) ast.Expression {
 	expression := &ast.InfixExpression{
 		Token:    p.curToken,
 		Operator: p.curToken.Literal,
 		Left:     left,
 	}
-
-	precedence := p.curPrecedence()
 
 	p.nextIfNewline()
 

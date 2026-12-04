@@ -3,6 +3,7 @@ package vm
 import (
 	"emerald/bytecode"
 	"emerald/object"
+	"strings"
 )
 
 // runLevel is one runWhile loop, executing frames from frameIndex and up
@@ -45,7 +46,7 @@ func (vm *VM) handleRaise(err object.EmeraldError) {
 					}
 				default:
 					for _, className := range entry.CaughtErrorClasses {
-						class := vm.rt.Object.NamespaceDefinitionGet(className)
+						class := vm.resolveExceptionClass(className)
 						if !class.IsNil() && vm.rt.IsTruthy(vm.rt.Send(object.NewHeapObject(err), "is_a?", vm.rt.NULL, map[string]object.EmeraldValue{}, class)) {
 							matches = true
 							break
@@ -97,6 +98,18 @@ func (vm *VM) runLevelFor(frameIndex int) *runLevel {
 	}
 
 	return nil
+}
+
+func (vm *VM) resolveExceptionClass(className string) object.EmeraldValue {
+	current := vm.rt.Object
+	for _, part := range strings.Split(className, "::") {
+		current = current.NamespaceDefinitionGet(part)
+		if current.Type() != object.CLASS_VALUE && current.Type() != object.MODULE_VALUE {
+			return object.EmeraldValue{}
+		}
+	}
+
+	return current
 }
 
 func (vm *VM) ExceptionIsRaised() bool {

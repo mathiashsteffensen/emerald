@@ -52,6 +52,28 @@ func TestCompileInfixExpression(t *testing.T) {
 			},
 		},
 		{
+			name:              "modulo",
+			input:             "7 % 3",
+			expectedConstants: []any{7, 3},
+			expectedInstructions: []bytecode.Instructions{
+				bytecode.Make(bytecode.OpPushConstant, 0),
+				bytecode.Make(bytecode.OpPushConstant, 1),
+				bytecode.Make(bytecode.OpMod),
+				bytecode.Make(bytecode.OpPop),
+			},
+		},
+		{
+			name:              "power",
+			input:             "2 ** 3",
+			expectedConstants: []any{2, 3},
+			expectedInstructions: []bytecode.Instructions{
+				bytecode.Make(bytecode.OpPushConstant, 0),
+				bytecode.Make(bytecode.OpPushConstant, 1),
+				bytecode.Make(bytecode.OpPow),
+				bytecode.Make(bytecode.OpPop),
+			},
+		},
+		{
 			name:              "stack cleanup",
 			input:             "1; 2",
 			expectedConstants: []any{1, 2},

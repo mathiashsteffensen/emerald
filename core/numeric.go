@@ -44,11 +44,85 @@ func (rt *Runtime) numericDivide() object.BuiltInMethod {
 	)
 }
 
+func (rt *Runtime) numericModulo() object.BuiltInMethod {
+	return rt.numericBinaryOperator(
+		func(left int64, right int64) object.EmeraldValue {
+			if right == 0 {
+				return object.NewHeapObject(rt.Raise(rt.NewZeroDivisionError("divided by 0")))
+			}
+
+			rem := left % right
+			if rem != 0 && (rem < 0) != (right < 0) {
+				rem += right
+			}
+
+			return rt.NewInteger(rem)
+		},
+		func(left float64, right float64) object.EmeraldValue {
+			if right == 0 {
+				return object.NewHeapObject(rt.Raise(rt.NewZeroDivisionError("divided by 0")))
+			}
+
+			rem := math.Mod(left, right)
+			if rem != 0 && (rem < 0) != (right < 0) {
+				rem += right
+			}
+
+			return rt.NewFloat(rem)
+		},
+	)
+}
+
+func (rt *Runtime) numericPower() object.BuiltInMethod {
+	return rt.numericArithmetic(
+		func(left int64, right int64) object.EmeraldValue {
+			if right < 0 {
+				if left == 0 {
+					return object.NewHeapObject(rt.Raise(rt.NewZeroDivisionError("divided by 0")))
+				}
+
+				return rt.NewFloat(math.Pow(float64(left), float64(right)))
+			}
+
+			return rt.NewInteger(intPow(left, right))
+		},
+		func(left float64, right float64) float64 { return math.Pow(left, right) },
+	)
+}
+
+func intPow(base int64, exp int64) int64 {
+	result := int64(1)
+
+	for exp > 0 {
+		if exp&1 == 1 {
+			result *= base
+		}
+		exp >>= 1
+		if exp > 0 {
+			base *= base
+		}
+	}
+
+	return result
+}
+
 // numericArithmetic builds an operator that Integer and Float share. As in Ruby,
 // two Integers use integer arithmetic and a Float on either side gives a Float.
 func (rt *Runtime) numericArithmetic(
 	integerOperation func(left int64, right int64) object.EmeraldValue,
 	floatOperation func(left float64, right float64) float64,
+) object.BuiltInMethod {
+	return rt.numericBinaryOperator(
+		integerOperation,
+		func(left float64, right float64) object.EmeraldValue {
+			return rt.NewFloat(floatOperation(left, right))
+		},
+	)
+}
+
+func (rt *Runtime) numericBinaryOperator(
+	integerOperation func(left int64, right int64) object.EmeraldValue,
+	floatOperation func(left float64, right float64) object.EmeraldValue,
 ) object.BuiltInMethod {
 	return func(ctx *object.Context, kwargs map[string]object.EmeraldValue, args ...object.EmeraldValue) object.EmeraldValue {
 		if _, err := rt.EnforceArity(args, kwargs, 1, 1); err != nil {
@@ -65,7 +139,7 @@ func (rt *Runtime) numericArithmetic(
 			return object.NewHeapObject(rt.Raise(rt.coercionFailedError(left, right)))
 		}
 
-		return rt.NewFloat(floatOperation(numberToFloat64(left), numberToFloat64(right)))
+		return floatOperation(numberToFloat64(left), numberToFloat64(right))
 	}
 }
 
@@ -77,13 +151,16 @@ func numberToFloat64(number object.EmeraldValue) float64 {
 	return math.Float64frombits(number.Num)
 }
 
-func (rt *Runtime) coercionFailedError(self object.EmeraldValue, other object.EmeraldValue) object.EmeraldError {
-	otherDescription := other.Class().Inspect()
-	if other.IsImmediate() {
-		otherDescription = other.Inspect()
+func valueTypeDescription(val object.EmeraldValue) string {
+	if val.IsImmediate() {
+		return val.Inspect()
 	}
 
-	return rt.NewTypeError(fmt.Sprintf("%s can't be coerced into %s", otherDescription, self.Class().Inspect()))
+	return val.Class().Inspect()
+}
+
+func (rt *Runtime) coercionFailedError(self object.EmeraldValue, other object.EmeraldValue) object.EmeraldError {
+	return rt.NewTypeError(fmt.Sprintf("%s can't be coerced into %s", valueTypeDescription(other), self.Class().Inspect()))
 }
 
 func (rt *Runtime) numericEquals(left object.EmeraldValue, right object.EmeraldValue) bool {

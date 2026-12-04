@@ -78,6 +78,121 @@ func TestIntegerOperators(t *testing.T) {
 			expected: math.Inf(1),
 		},
 		{
+			name:     "modulo positive",
+			input:    "7 % 3",
+			expected: 1,
+		},
+		{
+			name:     "modulo with .",
+			input:    "7.%(3)",
+			expected: 1,
+		},
+		{
+			name:     "modulo negative dividend",
+			input:    "-7 % 3",
+			expected: 2,
+		},
+		{
+			name:     "modulo negative divisor",
+			input:    "7 % -3",
+			expected: -2,
+		},
+		{
+			name:     "modulo both negative",
+			input:    "-7 % -3",
+			expected: -1,
+		},
+		{
+			name:     "modulo exact negative dividend",
+			input:    "-6 % 3",
+			expected: 0,
+		},
+		{
+			name:     "modulo by float",
+			input:    "-7 % 3.0",
+			expected: 2.0,
+		},
+		{
+			name:     "modulo by integer zero",
+			input:    "7 % 0",
+			expected: "error:ZeroDivisionError:divided by 0",
+		},
+		{
+			name:     "modulo by float zero",
+			input:    "7 % 0.0",
+			expected: "error:ZeroDivisionError:divided by 0",
+		},
+		{
+			name:     "ZeroDivisionError inspect",
+			input:    `ZeroDivisionError.new("divided by 0").inspect`,
+			expected: "#<ZeroDivisionError: divided by 0>",
+		},
+		{
+			name:     "modulo coercion error",
+			input:    `7 % "3"`,
+			expected: "error:TypeError:String can't be coerced into Integer",
+		},
+		{
+			name:     "power integer",
+			input:    "2 ** 3",
+			expected: 8,
+		},
+		{
+			name:     "power with .",
+			input:    "2.**(3)",
+			expected: 8,
+		},
+		{
+			name:     "power zero exponent",
+			input:    "2 ** 0",
+			expected: 1,
+		},
+		{
+			name:     "zero power zero",
+			input:    "0 ** 0",
+			expected: 1,
+		},
+		{
+			name:     "negative base odd power",
+			input:    "(-2) ** 3",
+			expected: -8,
+		},
+		{
+			name:     "negative base even power",
+			input:    "(-2) ** 2",
+			expected: 4,
+		},
+		{
+			name:     "large exact integer power",
+			input:    "3 ** 38",
+			expected: 1350851717672992089,
+		},
+		{
+			name:     "negative exponent returns Float",
+			input:    "2 ** -3",
+			expected: 0.125,
+		},
+		{
+			name:     "zero power negative integer raises ZeroDivisionError",
+			input:    "0 ** -1",
+			expected: "error:ZeroDivisionError:divided by 0",
+		},
+		{
+			name:     "zero power negative float is Infinity",
+			input:    "0 ** -1.0",
+			expected: math.Inf(1),
+		},
+		{
+			name:     "integer power float",
+			input:    "9 ** 0.5",
+			expected: 3.0,
+		},
+		{
+			name:     "power coercion error",
+			input:    `2 ** "3"`,
+			expected: "error:TypeError:String can't be coerced into Integer",
+		},
+		{
 			name:     "shifting left",
 			input:    "6<<2",
 			expected: 24,

@@ -36,6 +36,10 @@ func TestRescueVariableBinding(t *testing.T) {
 		{name: "rescue clause on one line", input: `def f; raise "boom"; rescue; 2; end; f`, expected: 2},
 		{input: `def f; error = nil; raise "boom"; rescue StandardError => error; error.to_s; end; f`, expected: "boom"},
 		{input: "def f; raise \"boom\"\nrescue => error\nerror.to_s; end; f", expected: "boom"},
+		{name: "rescuing scoped Math::DomainError", input: `begin; Math.sqrt(-1); rescue Math::DomainError => e; e.message; end`, expected: `Numerical argument is out of domain - "sqrt"`},
+		{name: "rescuing ZeroDivisionError", input: `begin; 7 % 0; rescue ZeroDivisionError => e; e.message; end`, expected: "divided by 0"},
+		{name: "unknown scoped rescue class does not match", input: `begin; begin; Math.sqrt(-1); rescue Math::MissingError; :wrong; end; rescue Math::DomainError; :right; end`, expected: ":right"},
+		{name: "non-namespace constant in scoped rescue does not traverse Integer", input: `X = 1; class Integer; DomainError = Math::DomainError; end; begin; begin; Math.sqrt(-1); rescue X::DomainError; :wrong; end; rescue Math::DomainError; :right; end`, expected: ":right"},
 	})
 }
 

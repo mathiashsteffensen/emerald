@@ -19,7 +19,10 @@ func (rt *Runtime) InitFloat() {
 	rt.DefineMethod(rt.Float, "-", rt.numericSubtract())
 	rt.DefineMethod(rt.Float, "*", rt.numericMultiply())
 	rt.DefineMethod(rt.Float, "/", rt.numericDivide())
+	rt.DefineMethod(rt.Float, "%", rt.numericModulo())
+	rt.DefineMethod(rt.Float, "**", rt.numericPower())
 	rt.DefineMethod(rt.Float, "-@", rt.floatNegate())
+	rt.DefineMethod(rt.Float, "abs", rt.floatAbs())
 	rt.DefineMethod(rt.Float, "round", rt.floatRound())
 }
 
@@ -40,6 +43,16 @@ func (rt *Runtime) floatToS() object.BuiltInMethod {
 func (rt *Runtime) floatNegate() object.BuiltInMethod {
 	return func(ctx *object.Context, kwargs map[string]object.EmeraldValue, args ...object.EmeraldValue) object.EmeraldValue {
 		return rt.NewFloat(-math.Float64frombits(ctx.Self.Num))
+	}
+}
+
+func (rt *Runtime) floatAbs() object.BuiltInMethod {
+	return func(ctx *object.Context, kwargs map[string]object.EmeraldValue, args ...object.EmeraldValue) object.EmeraldValue {
+		if _, err := rt.EnforceArity(args, kwargs, 0, 0); err != nil {
+			return object.NewHeapObject(err)
+		}
+
+		return rt.NewFloat(math.Abs(math.Float64frombits(ctx.Self.Num)))
 	}
 }
 

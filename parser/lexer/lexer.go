@@ -266,10 +266,24 @@ func (l *Lexer) run() {
 				}
 			}
 		case '*':
-			if l.peekChar() == '=' {
+			if l.peekChar() == '*' {
+				tok = l.combineCurrentAndPeek(POWER)
+
+				if l.peekChar() == '=' {
+					l.readChar()
+					tok.Type = POWER_ASSIGN
+					tok.Literal += string(l.currentChar)
+				}
+			} else if l.peekChar() == '=' {
 				tok = l.combineCurrentAndPeek(ASTERISK_ASSIGN)
 			} else {
 				tok = l.newToken(ASTERISK, l.currentChar)
+			}
+		case '%':
+			if l.peekChar() == '=' {
+				tok = l.combineCurrentAndPeek(PERCENT_ASSIGN)
+			} else {
+				tok = l.newToken(PERCENT, l.currentChar)
 			}
 		case '{':
 			tok = l.newToken(LBRACE, l.currentChar)

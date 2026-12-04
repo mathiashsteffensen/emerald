@@ -12,6 +12,9 @@ func TestFloatArithmetic(t *testing.T) {
 		{"negating", "-5.4", -5.4},
 		{"negating and adding", "-50.0 + 100 + -50", 0.0},
 		{"mixed", "(5.0 + 10 * 2 + 15 / 3) * 2 + -10", 50.0},
+		{"modulo", "-7.5 % 3", 1.5},
+		{"power", "2.0 ** 3", 8.0},
+		{"abs", "(-4.25).abs", 4.25},
 	}
 	runVmTests(t, tests)
 }

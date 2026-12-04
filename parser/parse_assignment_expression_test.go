@@ -54,6 +54,18 @@ func TestAssignmentExpression(t *testing.T) {
 			"$foobar",
 			"($foobar * 5)",
 		},
+		{
+			"percent assign",
+			"$foobar %= 5",
+			"$foobar",
+			"($foobar % 5)",
+		},
+		{
+			"power assign",
+			"$foobar **= 5",
+			"$foobar",
+			"($foobar ** 5)",
+		},
 	}
 
 	for _, tt := range tests {

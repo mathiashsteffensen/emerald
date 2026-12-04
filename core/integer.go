@@ -25,6 +25,8 @@ func (rt *Runtime) InitInteger() {
 	rt.DefineMethod(rt.Integer, "-", rt.numericSubtract())
 	rt.DefineMethod(rt.Integer, "*", rt.numericMultiply())
 	rt.DefineMethod(rt.Integer, "/", rt.numericDivide())
+	rt.DefineMethod(rt.Integer, "%", rt.numericModulo())
+	rt.DefineMethod(rt.Integer, "**", rt.numericPower())
 	rt.DefineMethod(rt.Integer, "<<", rt.integerLeftShift())
 	rt.DefineMethod(rt.Integer, "-@", rt.integerNegate())
 	rt.DefineMethod(rt.Integer, "to_f", rt.integerToF())

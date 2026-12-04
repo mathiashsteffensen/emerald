@@ -433,6 +433,37 @@ func TestLexer_SlashAfterValueIsDivision(t *testing.T) {
 	}
 }
 
+func TestLexer_PowerAndPercentTokens(t *testing.T) {
+	input := `2 ** 3 **= 2 % 3 %= 2 * 3 *= 2`
+	want := []struct {
+		typ     TokenType
+		literal string
+	}{
+		{INT, "2"},
+		{POWER, "**"},
+		{INT, "3"},
+		{POWER_ASSIGN, "**="},
+		{INT, "2"},
+		{PERCENT, "%"},
+		{INT, "3"},
+		{PERCENT_ASSIGN, "%="},
+		{INT, "2"},
+		{ASTERISK, "*"},
+		{INT, "3"},
+		{ASTERISK_ASSIGN, "*="},
+		{INT, "2"},
+		{EOF, ""},
+	}
+
+	l := New(NewInput("test.rb", input))
+	l.Run()
+	defer l.Close()
+
+	for _, tt := range want {
+		testToken(t, l.NextToken(), tt.literal, tt.typ)
+	}
+}
+
 func testToken(t *testing.T, tok Token, literal string, typ TokenType) {
 	if tok.Type != typ {
 		t.Fatalf("tokentype wrong. expected=%q, got=%q (%q) ", typ, tok.Literal, tok.Type)

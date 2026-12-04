@@ -9,19 +9,21 @@ import (
 const (
 	_ int = iota
 	LOWEST
-	MODIFIER   // val = 10 if true
-	ASSIGN     // =
-	TERNARY    // ?, :
-	BOOL_OR    // ||
-	BOOL_AND   // &&
-	COMPARATOR // ==
-	ORDERING   // > or <
-	BIN_SHIFT  // << or >>
-	SUM        // + or -
-	PRODUCT    // *
-	PREFIX     // -X or !X
-	CALL       // myFunction(X)
-	ACCESSOR   // myHash.property
+	MODIFIER    // val = 10 if true
+	ASSIGN      // =
+	TERNARY     // ?, :
+	BOOL_OR     // ||
+	BOOL_AND    // &&
+	COMPARATOR  // ==
+	ORDERING    // > or <
+	BIN_SHIFT   // << or >>
+	SUM         // + or -
+	PRODUCT     // *, / or %
+	UNARY_MINUS // -X
+	POWER       // **
+	PREFIX      // !X
+	CALL        // myFunction(X)
+	ACCESSOR    // myHash.property
 )
 
 var precedences = map[lexer.TokenType]int{
@@ -35,6 +37,8 @@ var precedences = map[lexer.TokenType]int{
 	lexer.MINUS_ASSIGN:    ASSIGN,
 	lexer.SLASH_ASSIGN:    ASSIGN,
 	lexer.ASTERISK_ASSIGN: ASSIGN,
+	lexer.POWER_ASSIGN:    ASSIGN,
+	lexer.PERCENT_ASSIGN:  ASSIGN,
 	lexer.ASSIGN:          ASSIGN,
 	lexer.QUESTION:        TERNARY,
 	lexer.BOOL_OR:         BOOL_OR,
@@ -53,6 +57,8 @@ var precedences = map[lexer.TokenType]int{
 	lexer.MINUS:           SUM,
 	lexer.SLASH:           PRODUCT,
 	lexer.ASTERISK:        PRODUCT,
+	lexer.PERCENT:         PRODUCT,
+	lexer.POWER:           POWER,
 	lexer.LPAREN:          CALL,
 	lexer.LBRACKET:        CALL,
 	lexer.DOT:             ACCESSOR,

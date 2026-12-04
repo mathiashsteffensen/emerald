@@ -18,6 +18,10 @@ func (c *Compiler) compileInfixExpression(node *ast.InfixExpression) {
 		op = bytecode.OpMul
 	case "/":
 		op = bytecode.OpDiv
+	case "%":
+		op = bytecode.OpMod
+	case "**":
+		op = bytecode.OpPow
 	case "=~":
 		op = bytecode.OpMatch
 	case "<=>":

@@ -2,13 +2,16 @@ package vm
 
 import "testing"
 
-// The lexer has no token for these operator characters, so it hands them to
-// the parser as ILLEGAL; they must still work as method names.
+// Operator tokens and operator characters without a token must work as method names.
 func TestOperatorCharactersWithoutTokenAsMethodNames(t *testing.T) {
 	setup := `
 		class Foo
 			def %(o)
 				o * 10
+			end
+
+			def **(o)
+				o * 20
 			end
 
 			def ~
@@ -25,6 +28,9 @@ func TestOperatorCharactersWithoutTokenAsMethodNames(t *testing.T) {
 
 	tests := []vmTestCase{
 		{name: "def % called with f.%(4)", input: "f.%(4)", expected: 40},
+		{name: "def % called as infix f % 4", input: "f % 4", expected: 40},
+		{name: "def ** called with f.**(4)", input: "f.**(4)", expected: 80},
+		{name: "def ** called as infix f ** 4", input: "f ** 4", expected: 80},
 		{name: "def ~ called with f.~", input: "f.~", expected: 7},
 		{name: "def ^ called with f.^(1)", input: "f.^(1)", expected: 2},
 	}

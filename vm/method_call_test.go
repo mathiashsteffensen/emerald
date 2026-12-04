@@ -172,13 +172,13 @@ func TestMethodCall(t *testing.T) {
 		{
 			name: "calling a method with a receiver within a block passed to a builtin method",
 			input: `
-			class Math
+			class Calculator
 				def add_two(n); n + 2; end
 				class << self
 					def instance; new; end
 				end
 			end
-			[0,1,2].map { |i| Math.instance.add_two(i) }.sum`,
+			[0,1,2].map { |i| Calculator.instance.add_two(i) }.sum`,
 			expected: 9,
 		},
 		{

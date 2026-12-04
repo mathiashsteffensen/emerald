@@ -80,12 +80,24 @@ func TestException_initialize(t *testing.T) {
 			input:    `MyNoMethodError.new("m", :foo, [1], true, 1)`,
 			expected: "error:ArgumentError:wrong number of arguments (given 5, expected 0..4)",
 		},
+		{
+			name:     "ZeroDivisionError subclass with message",
+			input:    `MyZeroDivisionError.new("zero").message`,
+			expected: "zero",
+		},
+		{
+			name:     "raising Math::DomainError subclass",
+			input:    `begin; raise MyDomainError, "bad"; rescue Math::DomainError => e; e.message; end`,
+			expected: "bad",
+		},
 	}
 
 	prelude := `
 		class MyError < StandardError; end
 		class MyNameError < NameError; end
 		class MyNoMethodError < NoMethodError; end
+		class MyZeroDivisionError < ZeroDivisionError; end
+		class MyDomainError < Math::DomainError; end
 	`
 
 	runCoreTests(t, tests, prelude)

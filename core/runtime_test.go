@@ -44,7 +44,7 @@ func TestRuntimeInitSandboxExcludesHostCapabilities(t *testing.T) {
 		t.Error("expected pure Kernel#raise to remain defined in sandbox runtime")
 	}
 
-	for _, name := range []string{"Object", "String", "Array", "Hash", "Regexp"} {
+	for _, name := range []string{"Object", "String", "Array", "Hash", "Regexp", "Math", "ZeroDivisionError"} {
 		if value := rt.Object.NamespaceDefinitionGet(name); !value.IsDefined() {
 			t.Errorf("expected pure core constant %s to be defined in sandbox runtime", name)
 		}

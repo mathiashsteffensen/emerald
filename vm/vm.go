@@ -283,6 +283,10 @@ func (vm *VM) execute(ip int, ins bytecode.Instructions, op bytecode.Opcode) {
 		vm.evalInfixOperator("/")
 	case bytecode.OpMul:
 		vm.evalInfixOperator("*")
+	case bytecode.OpMod:
+		vm.evalInfixOperator("%")
+	case bytecode.OpPow:
+		vm.evalInfixOperator("**")
 	case bytecode.OpMatch:
 		vm.evalInfixOperator("=~")
 	case bytecode.OpSpaceship:

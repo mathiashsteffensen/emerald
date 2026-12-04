@@ -243,7 +243,14 @@ func testFloatObject(expected float64, actual object.EmeraldValue) error {
 
 	val := math.Float64frombits(actual.Num)
 
-	if val < (expected-0.0001) || val > (expected+0.0001) {
+	if math.IsNaN(expected) {
+		if !math.IsNaN(val) {
+			return fmt.Errorf("object has wrong value. got=%f, want=NaN", val)
+		}
+		return nil
+	}
+
+	if math.IsNaN(val) || val < (expected-0.0001) || val > (expected+0.0001) {
 		return fmt.Errorf("object has wrong value. got=%f, want=%f", val, expected)
 	}
 	return nil
@@ -345,10 +352,22 @@ func testInstanceObject(expected string, actual object.EmeraldValue) error {
 	return nil
 }
 
+func splitErrorSpec(spec string) (string, string) {
+	for i := 0; i < len(spec); i++ {
+		if spec[i] != ':' {
+			continue
+		}
+		if i+1 < len(spec) && spec[i+1] == ':' {
+			i++
+			continue
+		}
+		return spec[:i], spec[i+1:]
+	}
+	return spec, ""
+}
+
 func testErrorObject(expected string, actual object.EmeraldValue) error {
-	split := strings.SplitN(expected, ":", 2)
-	className := split[0]
-	msg := split[1]
+	className, msg := splitErrorSpec(expected)
 
 	emeraldError, ok := actual.Heap.(object.EmeraldError)
 	if !ok {

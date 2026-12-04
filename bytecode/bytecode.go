@@ -66,6 +66,8 @@ const (
 	OpSub
 	OpMul
 	OpDiv
+	OpMod
+	OpPow
 	OpMatch
 	OpSpaceship
 	OpEqual
@@ -195,6 +197,8 @@ var definitions = map[Opcode]*Definition{
 	OpSub:               {"OpSub", []int{}},
 	OpMul:               {"OpMul", []int{}},
 	OpDiv:               {"OpDiv", []int{}},
+	OpMod:               {"OpMod", []int{}},
+	OpPow:               {"OpPow", []int{}},
 	OpMatch:             {"OpMatch", []int{}},
 	OpSpaceship:         {"OpSpaceship", []int{}},
 	OpEqual:             {"OpEqual", []int{}},
